@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://tefaalexandria.github.io/ahmed-office-site/sitemap.xml
