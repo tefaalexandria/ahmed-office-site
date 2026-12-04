@@ -1,0 +1,95 @@
+media:
+  input: assets/img
+  output: /assets/img
+content:
+  - name: site
+    label: محتوى الموقع
+    type: file
+    path: content.json
+    format: json
+    operations: false
+    fields:
+      - name: hero
+        label: أول الصفحة
+        type: object
+        fields:
+          - { name: eyebrow, label: السطر الصغير فوق العنوان, type: string }
+          - { name: title_1, label: العنوان - السطر الأول, type: string }
+          - { name: title_2, label: العنوان - السطر الثاني, type: string }
+          - { name: title_gold, label: العنوان - الجزء الذهبي, type: string }
+          - { name: lead, label: الفقرة تحت العنوان, type: text }
+          - { name: button_main, label: زرار الواتساب, type: string }
+          - { name: button_second, label: زرار الخدمات, type: string }
+          - name: bullets
+            label: النقط الصغيرة
+            type: object
+            list: true
+            fields:
+              - { name: text, label: النص, type: string }
+          - { name: card_title, label: عنوان الكارت, type: string }
+          - name: card_items
+            label: نقط الكارت
+            type: object
+            list: true
+            fields:
+              - { name: text, label: النص, type: string }
+      - name: services
+        label: الخدمات
+        type: object
+        fields:
+          - { name: title, label: عنوان القسم, type: string }
+          - { name: subtitle, label: الفقرة تحت العنوان, type: text }
+          - name: items
+            label: قايمة الخدمات
+            type: object
+            list: true
+            fields:
+              - { name: title, label: اسم الخدمة, type: string }
+              - { name: text, label: الوصف, type: text }
+      - name: about
+        label: عن المكتب
+        type: object
+        fields:
+          - { name: title, label: العنوان, type: string }
+          - { name: text_1, label: الفقرة الأولى, type: text }
+          - { name: text_2, label: الفقرة التانية, type: text }
+          - { name: link_text, label: نص الرابط, type: string }
+          - { name: facts_title, label: عنوان الكارت, type: string }
+          - name: facts
+            label: نقط الكارت
+            type: object
+            list: true
+            fields:
+              - { name: text, label: النص, type: string }
+      - name: why
+        label: لماذا نحن
+        type: object
+        fields:
+          - { name: title, label: العنوان, type: string }
+          - name: items
+            label: الأسباب
+            type: object
+            list: true
+            fields:
+              - { name: title, label: العنوان, type: string }
+              - { name: text, label: الشرح, type: text }
+      - name: contact
+        label: بيانات التواصل
+        type: object
+        fields:
+          - { name: title, label: العنوان, type: string }
+          - { name: subtitle, label: الفقرة, type: text }
+          - { name: phone, label: رقم الموبايل, type: string }
+          - { name: email, label: الإيميل, type: string }
+          - { name: address, label: العنوان, type: text }
+          - { name: address_note, label: ملحوظة العنوان, type: string }
+          - { name: hours, label: مواعيد العمل, type: string }
+          - { name: hours_note, label: ملحوظة المواعيد, type: string }
+      - name: social
+        label: روابط السوشيال
+        type: object
+        fields:
+          - { name: facebook_url, label: لينك فيسبوك, type: string }
+          - { name: youtube_url, label: لينك قناة يوتيوب, type: string }
+          - { name: playlist_url, label: لينك قايمة الفيديوهات, type: string }
+          - { name: playlist_label, label: اسم القايمة, type: string }
