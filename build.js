@@ -72,6 +72,26 @@ const html = `<!DOCTYPE html>
   <link rel="preload" href="assets/fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .consult{border:0;padding:0;border-radius:18px;max-width:min(480px,calc(100vw - 24px));width:100%;box-shadow:0 24px 60px rgba(6,18,37,.45);background:#fff;color:#16202E;font-family:inherit}
+    .consult::backdrop{background:rgba(6,18,37,.62)}
+    .consult-box{padding:1.5rem 1.4rem 1.4rem}
+    .consult-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.4rem}
+    .consult h2{margin:0;font-size:1.35rem;line-height:1.4}
+    .consult-close{background:none;border:0;font-size:1.8rem;line-height:1;cursor:pointer;color:#6B7787;padding:0 .3rem}
+    .consult-sub{margin:0 0 1rem;color:#3C4757;font-size:.97rem;line-height:1.8}
+    .consult label{display:block;font-weight:700;font-size:.95rem;margin:.8rem 0 .3rem}
+    .consult input,.consult textarea{width:100%;box-sizing:border-box;border:1px solid #D9D2C0;border-radius:10px;padding:.7rem .8rem;font:inherit;font-size:1rem;background:#FBFAF7;color:#16202E}
+    .consult textarea{min-height:120px;resize:vertical}
+    .consult input:focus,.consult textarea:focus{outline:3px solid #C9A24B;outline-offset:1px}
+    .consult .trap{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden}
+    .consult-send{margin-top:1.1rem;width:100%;border:0;cursor:pointer;font:inherit;font-weight:700}
+    .consult-send[disabled]{opacity:.6;cursor:wait}
+    .consult-msg{margin:.9rem 0 0;font-size:.97rem;line-height:1.8;border-radius:10px;padding:.7rem .8rem}
+    .consult-msg.ok{background:#EAF5EC;color:#1E5B2B}
+    .consult-msg.bad{background:#FBECEA;color:#8A2A1D}
+    .consult-wa{display:inline-block;margin-top:.5rem;font-weight:700}
+  </style>
 </head>
 <body>
 <a class="skip" href="#main">تخطّى للمحتوى</a>
@@ -97,7 +117,7 @@ const html = `<!DOCTYPE html>
         <li><a href="#why">لماذا نحن</a></li>
         <li><a href="#contact">تواصل معنا</a></li>
       </ul>
-      <a class="btn btn-gold btn-sm" href="${WA}" target="_blank" rel="noopener">احجز استشارة</a>
+      <a class="btn btn-gold btn-sm" href="${WA}" data-consult>اطلب استشارة مجانًا</a>
     </nav>
   </div>
 </header>
@@ -261,6 +281,76 @@ ${social}
       }
     });
     document.getElementById('year').textContent = new Date().getFullYear();
+  })();
+</script>
+
+<dialog class="consult" id="consult" aria-labelledby="consult-title">
+  <div class="consult-box">
+    <div class="consult-head">
+      <h2 id="consult-title">اطلب استشارة مجانًا</h2>
+      <button type="button" class="consult-close" aria-label="إغلاق" data-close>&times;</button>
+    </div>
+    <p class="consult-sub">اكتب سؤالك أو طلبك وسيب رقمك، وهيوصل لمكتب أحمد توفيق للمحاسبة.</p>
+    <form id="consult-form" novalidate>
+      <label for="cf-name">الاسم</label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="80">
+      <label for="cf-phone">رقم الموبايل</label>
+      <input id="cf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required maxlength="20" placeholder="01xxxxxxxxx" style="text-align:right">
+      <label for="cf-q">سؤالك أو طلبك</label>
+      <textarea id="cf-q" name="question" required maxlength="1500"></textarea>
+      <div class="trap" aria-hidden="true"><label>لا تملأ هذا الحقل<input type="text" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn btn-gold consult-send" type="submit">إرسال</button>
+      <p class="consult-msg" id="consult-msg" role="status" aria-live="polite" hidden></p>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  (function () {
+    var ENDPOINT = 'https://api.web3forms.com/submit';
+    var WAURL = '${WA}';
+    var dlg = document.getElementById('consult');
+    var form = document.getElementById('consult-form');
+    var msg = document.getElementById('consult-msg');
+    var sendBtn = form.querySelector('.consult-send');
+    function openDlg(e) {
+      e.preventDefault();
+      var nav = document.querySelector('.site-header');
+      if (nav) nav.classList.remove('nav-open');
+      msg.hidden = true;
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      document.getElementById('cf-name').focus();
+    }
+    function closeDlg() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+    document.querySelectorAll('[data-consult]').forEach(function (a) { a.addEventListener('click', openDlg); });
+    dlg.querySelector('[data-close]').addEventListener('click', closeDlg);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) closeDlg(); });
+    function show(kind, html) { msg.className = 'consult-msg ' + kind; msg.innerHTML = html; msg.hidden = false; }
+    function waLink(d) {
+      var t = 'السلام عليكم، أنا ' + d.name + '. طلب استشارة من الموقع: ' + d.question + ' (رقمي: ' + d.phone + ')';
+      return WAURL + '?text=' + encodeURIComponent(t);
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = { name: form.name.value.trim(), phone: form.phone.value.trim(), question: form.question.value.trim() };
+      var digits = d.phone.replace(/[^0-9]/g, '');
+      if (!d.name || !d.question || digits.length < 8) { show('bad', 'من فضلك اكتب الاسم ورقم الموبايل وسؤالك.'); return; }
+      if (form.botcheck.value) { show('ok', 'وصلت رسالتك. شكرًا.'); return; }
+      sendBtn.disabled = true; sendBtn.textContent = 'جاري الإرسال...';
+      var payload = { access_key: '3c43f705-2be1-486b-beb7-adabf5c321b3', subject: 'طلب استشارة جديد من الموقع', from_name: 'موقع مكتب أحمد توفيق', name: d.name, phone: d.phone, message: d.question, botcheck: '' };
+      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && (j.success === true || j.success === 'true')) {
+            form.reset();
+            show('ok', 'وصلت رسالتك للمكتب. شكرًا.<br>لو حابب توصلنا أسرع، ابعتها كمان على واتساب:<br><a class="consult-wa" target="_blank" rel="noopener" href="' + waLink(d) + '">ابعت على واتساب</a>');
+          } else { throw new Error('bad'); }
+        })
+        .catch(function () {
+          show('bad', 'حصلت مشكلة ومقدرناش نبعت رسالتك. جرّب تاني، أو ابعتها على واتساب:<br><a class="consult-wa" target="_blank" rel="noopener" href="' + waLink(d) + '">ابعت على واتساب</a>');
+        })
+        .then(function () { sendBtn.disabled = false; sendBtn.textContent = 'إرسال'; });
+    });
   })();
 </script>
 </body>
