@@ -1,0 +1,269 @@
+// Builds dist/index.html from content.json. Run: node build.js
+const fs = require('fs');
+const path = require('path');
+const c = JSON.parse(fs.readFileSync(path.join(__dirname, 'content.json'), 'utf8'));
+const ICONS = [
+ "<svg viewBox=\"0 0 24 24\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/><path d=\"M9 7h7M9 11h5\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><circle cx=\"11\" cy=\"14\" r=\"2.5\"/><path d=\"m13 16 2.5 2.5\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><path d=\"m8.5 14.5 2 2 4-4\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\"><path d=\"M4 21V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15\"/><path d=\"M15 11h3a2 2 0 0 1 2 2v8\"/><path d=\"M2 21h20\"/><path d=\"M8 8h3M8 12h3M8 16h3\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3v18\"/><path d=\"M5 7h14\"/><path d=\"m5 7-3 7a3 3 0 0 0 6 0z\"/><path d=\"m19 7-3 7a3 3 0 0 0 6 0z\"/><path d=\"M8 21h8\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\"/><path d=\"M2 13h20\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/><path d=\"M7 12l3-3 2 2 4-4\"/></svg>"
+];
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const GENERIC = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg>';
+const FB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg>';
+const YT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>';
+const PL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12M3 11h12M3 16h7"/><path d="m17 13 5 3-5 3z"/></svg>';
+
+const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const list = (a) => (Array.isArray(a) ? a : []);
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '');
+const phoneDigits = String(c.contact.phone || '').replace(/\D/g, '');
+const waNumber = phoneDigits.startsWith('20') ? phoneDigits : '20' + phoneDigits.replace(/^0/, '');
+const WA = 'https://wa.me/' + waNumber;
+
+const services = list(c.services.items).map((s, i) => `
+        <article class="svc">
+          <span class="svc-icon" aria-hidden="true">${ICONS[i] || GENERIC}</span>
+          <h3>${esc(s.title)}</h3>
+          <p>${esc(s.text)}</p>
+        </article>`).join('\n');
+
+const why = list(c.why.items).map((w, i) => `
+        <div class="why-item">
+          <span class="why-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+          <h3>${esc(w.title)}</h3>
+          <p>${esc(w.text)}</p>
+        </div>`).join('\n');
+
+const social = [
+  [c.social.facebook_url, FB, 'صفحتنا على فيسبوك'],
+  [c.social.youtube_url, YT, 'قناتنا على يوتيوب'],
+  [c.social.playlist_url, PL, c.social.playlist_label || 'قايمة الفيديوهات'],
+].filter((x) => safeUrl(x[0])).map((x) =>
+  `          <li><a class="social-link" href="${safeUrl(x[0])}" target="_blank" rel="noopener">${x[1]}<span>${esc(x[2])}</span></a></li>`).join('\n');
+
+const html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(c.site.name)}</title>
+  <meta name="description" content="${esc(c.site.description)}">
+  <meta name="theme-color" content="#0B1F3A">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:site_name" content="${esc(c.site.name)}">
+  <meta property="og:title" content="${esc(c.site.name)}">
+  <meta property="og:description" content="${esc(c.site.description)}">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/logo-192.png">
+  <link rel="preload" href="assets/fonts/tajawal-800-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطّى للمحتوى</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="${esc(c.site.name)} - الصفحة الرئيسية">
+      <img class="brand-logo" src="assets/img/logo-96.png" width="52" height="52" alt="شعار ${esc(c.site.short_name)}">
+      <span class="brand-text">
+        <strong>${esc(c.site.short_name)}</strong>
+        <small>${esc(c.site.tagline)}</small>
+      </span>
+    </a>
+
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="القائمة">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="site-nav" id="site-nav">
+      <ul class="nav-list">
+        <li><a href="#services">خدماتنا</a></li>
+        <li><a href="#about">عن المكتب</a></li>
+        <li><a href="#why">لماذا نحن</a></li>
+        <li><a href="#contact">تواصل معنا</a></li>
+      </ul>
+      <a class="btn btn-gold btn-sm" href="${WA}" target="_blank" rel="noopener">احجز استشارة</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="pattern" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">${esc(c.hero.eyebrow)}</p>
+        <h1><span class="nb">${esc(c.hero.title_1)}</span> <span class="nb">${esc(c.hero.title_2)} <span class="gold">${esc(c.hero.title_gold)}</span></span></h1>
+        <p class="lead">${esc(c.hero.lead)}</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="${WA}" target="_blank" rel="noopener">${esc(c.hero.button_main)}</a>
+          <a class="btn btn-ghost" href="#services">${esc(c.hero.button_second)}</a>
+        </div>
+        <ul class="hero-facts">
+${list(c.hero.bullets).map((b) => `          <li>${esc(b.text)}</li>`).join('\n')}
+        </ul>
+      </div>
+
+      <aside class="hero-card" aria-label="${esc(c.hero.card_title)}">
+        <p class="card-kicker">${esc(c.hero.card_title)}</p>
+        <ul class="card-list">
+${list(c.hero.card_items).map((b) => `          <li>${CHECK} ${esc(b.text)}</li>`).join('\n')}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="container strip-inner">
+${list(c.strip).map((b) => `      <span>${esc(b.text)}</span>`).join('\n')}
+    </div>
+  </div>
+
+  <section class="section" id="services">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow eyebrow-dark">خدماتنا</p>
+        <h2>${esc(c.services.title)}</h2>
+        <p class="section-sub">${esc(c.services.subtitle)}</p>
+      </div>
+
+      <div class="svc-grid">${services}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream" id="about">
+    <div class="container about-grid">
+      <div class="about-copy">
+        <p class="eyebrow eyebrow-dark">عن المكتب</p>
+        <h2>${esc(c.about.title)}</h2>
+        <p>${esc(c.about.text_1)}</p>
+        <p>${esc(c.about.text_2)}</p>
+        <a class="text-link" href="#contact">${esc(c.about.link_text)}</a>
+      </div>
+
+      <aside class="facts-card">
+        <h3>${esc(c.about.facts_title)}</h3>
+        <ul>
+${list(c.about.facts).map((f) => `          <li><span class="dot" aria-hidden="true"></span> ${esc(f.text)}</li>`).join('\n')}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section why" id="why">
+    <div class="pattern" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section-head section-head-light">
+        <p class="eyebrow">لماذا نحن</p>
+        <h2>${esc(c.why.title)}</h2>
+      </div>
+      <div class="why-grid">${why}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream" id="contact">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow eyebrow-dark">تواصل معنا</p>
+        <h2>${esc(c.contact.title)}</h2>
+        <p class="section-sub">${esc(c.contact.subtitle)}</p>
+      </div>
+
+      <div class="contact-grid">
+        <a class="contact-card" href="${WA}" target="_blank" rel="noopener">
+          <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+          <span class="contact-label">واتساب واتصال</span>
+          <span class="contact-value" dir="ltr">${esc(c.contact.phone)}</span>
+          <span class="contact-note">أسرع طريقة توصلنا بيها</span>
+        </a>
+
+        <div class="contact-card">
+          <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span>
+          <span class="contact-label">البريد الإلكتروني</span>
+          <a class="contact-value" dir="ltr" href="mailto:${esc(c.contact.email)}">${esc(c.contact.email)}</a>
+          <span class="contact-note">لإرسال المستندات</span>
+        </div>
+
+        <div class="contact-card">
+          <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span class="contact-label">العنوان</span>
+          <span class="contact-value">${esc(c.contact.address)}</span>
+          <span class="contact-note">${esc(c.contact.address_note)}</span>
+        </div>
+
+        <div class="contact-card">
+          <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="contact-label">مواعيد العمل</span>
+          <span class="contact-value">${esc(c.contact.hours)}</span>
+          <span class="contact-note">${esc(c.contact.hours_note)}</span>
+        </div>
+      </div>
+${social ? `
+      <div class="social" aria-label="صفحاتنا على الإنترنت">
+        <p class="social-title">تابعنا</p>
+        <ul class="social-list">
+${social}
+        </ul>
+      </div>
+` : ''}    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img class="brand-logo brand-logo-sm" src="assets/img/logo-96.png" width="44" height="44" alt="" aria-hidden="true">
+      <div>
+        <strong>${esc(c.site.short_name)}</strong>
+        <span>${esc(c.site.tagline)}</span>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="روابط التذييل">
+      <a href="#services">خدماتنا</a>
+      <a href="#about">عن المكتب</a>
+      <a href="#why">لماذا نحن</a>
+      <a href="#contact">تواصل معنا</a>
+    </nav>
+    <p class="copyright">© <span id="year">${new Date().getFullYear()}</span> ${esc(c.site.name)}. كل الحقوق محفوظة.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var header = document.querySelector('.site-header');
+    var toggle = document.querySelector('.nav-toggle');
+    var nav = document.getElementById('site-nav');
+    toggle.addEventListener('click', function () {
+      var open = header.classList.toggle('nav-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') {
+        header.classList.remove('nav-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  })();
+</script>
+</body>
+</html>
+`;
+
+const out = path.join(__dirname, 'dist');
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+fs.writeFileSync(path.join(out, 'index.html'), html);
+fs.cpSync(path.join(__dirname, 'assets'), path.join(out, 'assets'), { recursive: true });
+fs.copyFileSync(path.join(__dirname, 'robots.txt'), path.join(out, 'robots.txt'));
+console.log('built dist/index.html', html.length, 'bytes');
