@@ -274,7 +274,7 @@ a.contact-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);bord
   *{transition:none !important;animation:none !important}
 }
 
-.nb{white-space:nowrap}
+.nb{white-space:normal}
 @media (max-width:380px){.nb{white-space:normal}}
 .svc-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:1.15rem;grid-template-columns:none}
 .svc{flex:0 1 calc((100% - 3.45rem)/4);min-width:240px}
@@ -294,3 +294,9 @@ a.contact-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);bord
 .social-link{display:inline-flex;align-items:center;gap:.55rem;padding:.6rem 1.15rem;border:1px solid var(--line);background:var(--white);border-radius:999px;font-weight:700;color:var(--navy-800);transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease}
 .social-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);border-color:var(--gold)}
 .social-link svg{width:19px;height:19px;fill:none;stroke:var(--gold-deep);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- overflow safety: whatever text is typed in the CMS must wrap ---------- */
+.nb{white-space:normal}
+.hero-grid>*,.hero-copy{min-width:0}
+h1,h2,h3,p,li,.lead{overflow-wrap:anywhere}
+.hero-actions,.hero-copy .btn{max-width:100%}
