@@ -265,5 +265,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
 fs.cpSync(path.join(__dirname, 'assets'), path.join(out, 'assets'), { recursive: true });
-fs.copyFileSync(path.join(__dirname, 'robots.txt'), path.join(out, 'robots.txt'));
+for (const f of ['robots.txt', 'sitemap.xml', 'google67f4334810a9e091.html']) {
+  if (fs.existsSync(path.join(__dirname, f))) fs.copyFileSync(path.join(__dirname, f), path.join(out, f));
+}
 console.log('built dist/index.html', html.length, 'bytes');
