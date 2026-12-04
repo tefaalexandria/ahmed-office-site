@@ -11,7 +11,9 @@ const ICONS = [
  "<svg viewBox=\"0 0 24 24\"><path d=\"M4 21V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15\"/><path d=\"M15 11h3a2 2 0 0 1 2 2v8\"/><path d=\"M2 21h20\"/><path d=\"M8 8h3M8 12h3M8 16h3\"/></svg>",
  "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3v18\"/><path d=\"M5 7h14\"/><path d=\"m5 7-3 7a3 3 0 0 0 6 0z\"/><path d=\"m19 7-3 7a3 3 0 0 0 6 0z\"/><path d=\"M8 21h8\"/></svg>",
  "<svg viewBox=\"0 0 24 24\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\"/><path d=\"M2 13h20\"/></svg>",
- "<svg viewBox=\"0 0 24 24\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/><path d=\"M7 12l3-3 2 2 4-4\"/></svg>"
+ "<svg viewBox=\"0 0 24 24\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/><path d=\"M7 12l3-3 2 2 4-4\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 3 3 5-6\"/><circle cx=\"19\" cy=\"8\" r=\"1.5\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3a7 7 0 1 0 7 9 5.5 5.5 0 0 1-7-9z\"/><path d=\"M17 3v4M15 5h4\"/></svg>"
 ];
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const GENERIC = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg>';
