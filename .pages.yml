@@ -9,6 +9,20 @@ content:
     format: json
     operations: false
     fields:
+      - name: site
+        label: اسم المكتب وبياناته
+        type: object
+        fields:
+          - { name: name, label: اسم المكتب الكامل, type: string }
+          - { name: short_name, label: الاسم المختصر, type: string }
+          - { name: tagline, label: السطر تحت الاسم, type: string }
+          - { name: description, label: وصف الموقع لمحركات البحث, type: text }
+      - name: strip
+        label: الشريط تحت الصورة الرئيسية
+        type: object
+        list: true
+        fields:
+          - { name: text, label: النص, type: string }
       - name: hero
         label: أول الصفحة
         type: object
